@@ -970,7 +970,7 @@
                 <div class="transport-card" onclick="showTransportRoute('haneda')">
                     <div class="transport-icon">✈️</div>
                     <h3>From Haneda</h3>
-                    <p>45 minutes via Keikyu & Metro</p>
+                    <p>40 minutes via Keikyu & Oedo Line</p>
                 </div>
                 <div class="transport-card" onclick="showTransportRoute('narita')">
                     <div class="transport-icon">🛬</div>
@@ -993,12 +993,16 @@
                     <p>Step-by-step walking guide</p>
                 </div>
             </div>
-            
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <a href="https://maps.app.goo.gl/DRZSv4UjBAWaEFRR7?g_st=ic" target="_blank" rel="noopener" class="btn btn-primary">📍 Open in Google Maps</a>
+            </div>
+
             <!-- Detailed Route Maps -->
             <div class="info-grid reverse-desktop" style="margin-top: 3rem;" id="haneda-section">
                 <div class="info-content">
                     <h3>From Haneda Airport</h3>
-                    <p>Take the Keikyu Line to Shinbashi, transfer to Ginza Line, then Hanzomon Line to Kiyosumi-Shirakawa. Exit from B2.</p>
+                    <p>Take the Keikyu Line to Daimon, transfer to the Oedo Line and ride direct to Kiyosumi-Shirakawa. Exit from B2.</p>
                     <a href="#" class="btn btn-primary" onclick="showDetailedRoute('haneda')">View Step-by-Step</a>
                 </div>
                 <div class="info-image">
@@ -1655,16 +1659,12 @@
             // This would show detailed step-by-step instructions
             const details = {
                 haneda: `Detailed Haneda Route:
-1. Take Keikyu Line to Shinbashi Station (13 min)
-2. Transfer to JR Yamanote Line 
-3. Go to Shimbashi Station (2 min)
-4. Transfer to Tokyo Metro Ginza Line
-5. Take Ginza Line to Omotesando Station (9 min)
-6. Transfer to Hanzomon Line
-7. Take Hanzomon Line to Kiyosumi-Shirakawa Station (8 min)
-8. Exit from B2 and walk 2 minutes to White River Inn
+1. Take Keikyu Line to Daimon Station (~12 min)
+2. Transfer to Toei Oedo Line (short walk within the station)
+3. Take the Oedo Line direct to Kiyosumi-Shirakawa Station (~17 min)
+4. Exit from B2 and walk 2 minutes to White River Inn
 
-Total time: ~45 minutes`,
+Total time: ~40 minutes`,
                 narita: `Detailed Narita Route:
 1. Take Keisei Skyliner to Nippori Station (41 min)
 2. Transfer to JR Yamanote Line
