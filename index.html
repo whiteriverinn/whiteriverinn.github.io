@@ -1815,8 +1815,26 @@ Total time: ~75 minutes`,
         `;
         document.body.appendChild(authModal);
 
-        // Show auth modal on page load
+        // Guest credentials (client-side only: a privacy curtain, not security)
+        const GUEST_USER = 'wri';
+        const GUEST_PASS = 'whiteriver';
+
+        function hasValidCredentials(user, pass) {
+            return user === GUEST_USER && pass === GUEST_PASS;
+        }
+
+        // Show auth modal on page load, unless the URL carries valid credentials
+        // for auto-login, e.g.
+        //   https://wri.cloudnative.site/?u=wri&p=whiteriver
+        //   https://wri.cloudnative.site/#u=wri&p=whiteriver
+        // (the # form keeps the pair out of server/access logs)
         window.addEventListener('load', () => {
+            const params = new URLSearchParams(location.search || location.hash.replace(/^#/, ''));
+            if (hasValidCredentials(params.get('u'), params.get('p'))) {
+                // auto-login: skip the modal and tidy the address bar
+                try { history.replaceState(null, '', location.pathname); } catch (e) {}
+                return;
+            }
             authModal.classList.add('show');
         });
 
@@ -1827,7 +1845,7 @@ Total time: ~75 minutes`,
             const pass = document.getElementById('authPass').value;
             const error = document.getElementById('authError');
 
-            if (user === 'wri' && pass === 'whiteriver') {
+            if (hasValidCredentials(user, pass)) {
                 authModal.classList.remove('show');
                 return false;
             } else {
