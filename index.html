@@ -45,14 +45,14 @@
         }
 
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Noto Sans JP', Meiryo, sans-serif;
             color: var(--gray-800);
             line-height: 1.6;
             overflow-x: hidden;
         }
 
         h1, h2, h3 {
-            font-family: 'Playfair Display', serif;
+            font-family: 'Playfair Display', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
             font-weight: 700;
             line-height: 1.2;
         }
@@ -129,6 +129,46 @@
             background: var(--primary);
             margin: 5px 0;
             transition: var(--transition);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .lang-switch {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--gray-300);
+            border-radius: 999px;
+            padding: 0.15rem;
+        }
+
+        .lang-switch button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray-500);
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            transition: var(--transition);
+        }
+
+        .lang-switch button:hover {
+            color: var(--secondary);
+        }
+
+        .lang-switch button.active {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .lang-switch button.active:hover {
+            color: var(--white);
         }
 
         /* Hero Section */
@@ -876,11 +916,17 @@
                 <li><a href="#policies">Policies</a></li>
                 <li><a href="#contact">Contact</a></li>
             </ul>
-            <button class="menu-toggle" id="menuToggle">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
+            <div class="nav-actions">
+                <div class="lang-switch" id="langSwitch" role="group" aria-label="Language / 言語">
+                    <button type="button" data-lang="en">EN</button>
+                    <button type="button" data-lang="ja">日本語</button>
+                </div>
+                <button class="menu-toggle" id="menuToggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
         </div>
     </nav>
 
@@ -1576,7 +1622,7 @@
                 // Create loading indicator
                 const loadingDiv = document.createElement('div');
                 loadingDiv.className = 'modal-loading';
-                loadingDiv.textContent = 'Loading full size...';
+                loadingDiv.textContent = t('Loading full size...');
                 modalContent.appendChild(loadingDiv);
                 
                 // Load full-size image
@@ -1587,7 +1633,7 @@
                     loadingDiv.remove();
                 };
                 fullImg.onerror = () => {
-                    loadingDiv.textContent = 'Failed to load full size image';
+                    loadingDiv.textContent = t('Failed to load full size image');
                     setTimeout(() => loadingDiv.remove(), 2000);
                 };
                 fullImg.src = fullSizeUrl;
@@ -1675,10 +1721,28 @@ Total time: ~40 minutes`,
 7. Take Hanzomon Line to Kiyosumi-Shirakawa Station (8 min)
 8. Exit from B2 and walk 2 minutes to White River Inn
 
-Total time: ~75 minutes`
+Total time: ~75 minutes`,
+                haneda_ja: `羽田空港からのルート:
+1. 京急線で大門駅まで（約12分）
+2. 大門駅で都営大江戸線に乗り換え
+3. 大江戸線で清澄白河駅まで直通（約17分）
+4. B2出口から出て徒歩2分でWhite River Inn着
+
+目安: 約40分`,
+                narita_ja: `成田空港からのルート:
+1. 京成スカイライナーで日暮里駅まで（約41分）
+2. JR山手線に乗り換え
+3. 新橋駅まで（約12分）
+4. 東京メトロ銀座線に乗り換え
+5. 表参道駅まで銀座線（約9分）
+6. 半蔵門線に乗り換え
+7. 半蔵門線で清澄白河駅まで（約8分）
+8. B2出口から出て徒歩2分でWhite River Inn着
+
+目安: 約75分`
             };
             
-            alert(details[airport] || `Detailed ${airport} route instructions would be shown here`);
+            alert(details[airport + (SITE_LANG === 'ja' ? '_ja' : '')] || details[airport] || `Detailed ${airport} route instructions would be shown here`);
         }
 
         // Animate elements on scroll
@@ -1771,6 +1835,335 @@ Total time: ~75 minutes`
                 return false;
             }
         }
+
+        // ===== Language Support (English / Japanese) =====
+        // Default: visitor's browser language (Japanese browsers get Japanese,
+        // everything else English). The menu language switch overrides this
+        // choice and is remembered between visits.
+        let SITE_LANG = (() => {
+            let saved = null;
+            try { saved = localStorage.getItem('wri-lang'); } catch (e) {}
+            if (saved === 'ja' || saved === 'en') return saved;
+            return (navigator.language || 'en').toLowerCase().startsWith('ja') ? 'ja' : 'en';
+        })();
+
+        // Keys are the exact English page text (whitespace-collapsed).
+        // Any string not listed here simply stays in English.
+        const JA = {
+            // Navigation & hero
+            "Home": "ホーム",
+            "Access": "アクセス",
+            "Amenities": "設備",
+            "Policies": "ハウスルール",
+            "Contact": "お問い合わせ",
+            "Your Home Away from Home in Tokyo": "東京での第二のわが家",
+            "How to Get Here": "ここまでのアクセス",
+            "Explore Amenities": "館内設備を見る",
+
+            // Location
+            "Prime Location in Koto": "江東区の好立地",
+            "Nestled in the heart of Tokyo's Koto district, White River Inn offers the perfect blend of traditional charm and modern convenience.": "東京・江東区の中心に位置するWhite River Innは、下町の落ち着いた雰囲気と現代の快適さを兼ね備えています。",
+            "📍 3-6-13 Shirakawa, Koto, Tokyo": "📍 東京都江東区白河3-6-13",
+            "🚇 2 minutes from Kiyosumi-Shirakawa Station": "🚇 清澄白河駅から徒歩2分",
+            "🚶 Easy access to Tokyo's major attractions": "🚶 東京の主要観光スポットへのアクセスも良好",
+            "🏪 Surrounded by local shops and restaurants": "🏪 周辺には地域のお店や飲食店も充実",
+
+            // Quick access
+            "Everything You Need": "ご滞在に必要な情報",
+            "Quick access to essential information for your stay": "ご滞在中によく使う情報をまとめて確認できます",
+            "Getting Here": "アクセス",
+            "Detailed directions from Haneda & Narita airports, plus local navigation": "羽田・成田空港からの詳細ルートと周辺の案内",
+            "Room Access": "お部屋の解錠",
+            "Smart lock system, entry codes, and building navigation guide": "スマートロック、暗証番号、建物へのアクセス手順",
+            "Stay Connected": "Wi-Fi情報",
+            "WiFi passwords and network information for all floors": "全フロアのWi-Fiパスワードとネットワーク情報",
+
+            // How to reach us
+            "How to Reach Us": "アクセス方法",
+            "Multiple convenient routes from Tokyo's major airports": "東京の主要空港からの便利なルート",
+            "From Haneda": "羽田空港から",
+            "40 minutes via Keikyu & Oedo Line": "京急線＋大江戸線で約40分",
+            "From Narita": "成田空港から",
+            "75 minutes via Skyliner & Metro": "スカイライナー＋地下鉄で約75分",
+            "From Tokyo Station": "東京駅から",
+            "15 minutes via Marunouchi Line": "丸ノ内線で約15分",
+            "By Taxi": "タクシーで",
+            "Show driver our address card": "運転手に住所を見せるだけ",
+            "Near the Building": "建物周辺の案内",
+            "Step-by-step walking guide": "歩道ルートを手順ごとにご案内",
+            "📍 Open in Google Maps": "📍 Googleマップで開く",
+            "From Haneda Airport": "羽田空港から",
+            "Take the Keikyu Line to Daimon, transfer to the Oedo Line and ride direct to Kiyosumi-Shirakawa. Exit from B2.": "京急線で大門駅まで行き、大江戸線に乗り換えて清澄白河駅へ直通。B2出口をご利用ください。",
+            "View Step-by-Step": "手順を見る",
+            "From Narita Airport": "成田空港から",
+            "Take the Keisei Skyliner to Nippori, transfer to Yamanote Line to Shinbashi, then follow the Haneda route.": "京成スカイライナーで日暮里駅へ。JR山手線で新橋駅へ移動し、その先は羽田ルートと同じ経路です。",
+            "A quick journey from Tokyo's central hub to our hotel via the efficient Tokyo Metro system.": "東京駅（都心のハブ駅）から東京メトロでスムーズにお越しいただけます。",
+            "🚉 Take Marunouchi Line to Otemachi Station": "🚉 丸ノ内線で大手町駅へ",
+            "🔄 Transfer to Hanzomon Line": "🔄 半蔵門線に乗り換え",
+            "🚇 Take Hanzomon Line to Kiyosumi-Shirakawa": "🚇 半蔵門線で清澄白河駅へ",
+            "⏱️ Total journey: 15-20 minutes": "⏱️ 所要時間: 約15〜20分",
+            "🚶 Exit from B2 and walk 2 minutes": "🚶 B2出口から徒歩2分",
+            "🎫 Ticket Tips": "🎫 切符のヒント",
+            "• IC cards (Suica/Pasmo) accepted": "• ICカード（Suica/Pasmo）利用可",
+            "• Cost: Around ¥200": "• 運賃: 約200円",
+            "• Platform signs in English available": "• 案内表示は英語表記もあり",
+
+            // Taxi
+            "The most convenient option - show this specific address to the driver for the correct drop-off point.": "最も便利な方法です。運転手に下記の住所を見せてください。正しい降車地点に到着します。",
+            "🚕 From Haneda: ¥4,000-6,000 (30-45 min)": "🚕 羽田から: 4,000〜6,000円（30〜45分）",
+            "🚕 From Narita: ¥16,000-20,000 (60-90 min)": "🚕 成田から: 16,000〜20,000円（60〜90分）",
+            "Tell driver: 3-6-6 Shirakawa, Koto, Tokyo": "運転手に伝える住所: 東京都江東区白河3-6-6",
+            "🗾 Japanese: 東京都江東区白河３−６−６": "🗾 日本語表記: 東京都江東区白河3-6-6",
+            "⚠️ Note: Use 3-6-6 (not 3-6-13) to avoid narrow streets": "⚠️ 注意: 狭い道を避けるため3-6-13ではなく3-6-6を指定してください",
+            "💳 Taxi Tips": "💳 タクシーのヒント",
+            "• Most taxis accept credit cards": "• 多くのタクシーでカード決済が利用できます",
+            "• Show \"3-6-6 Shirakawa\" to the driver": "• 運転手に「白河3-6-6」と伝える",
+            "• This brings you to the main road entrance": "• 大通り側の入口前に到着します",
+            "• Walk 1 minute to our building at 3-6-13": "• 3-6-13の当館まではさらに徒歩1分",
+
+            // Walking route from B2
+            "🗺️ Walking Route from B2 Exit": "🗺️ B2出口からの徒歩ルート",
+            "Follow the blue dotted path for the most direct route to our entrance.": "青い点線が当館入口への最短ルートです。",
+            "Exit Kiyosumi-Shirakawa Station via B2 exit": "清澄白河駅のB2出口から出ます",
+            "Head east along the main street": "大通りを東へ進みます",
+            "Pass the FamilyMart on your right": "右手のファミリーマートを通り過ぎます",
+            "Our building entrance is just ahead": "その先に当館の入口があります",
+            "Look for the private driveway entrance": "専用駐車スペースの入口が目印です",
+
+            // Main street access
+            "🛣️ Access from Main Street": "🛣️ 大通りからの入口",
+            "The recommended route for first-time visitors and those with luggage.": "初めての方や荷物が多い方におすすめのルートです。",
+            "1️⃣ Locate the walkway entrance from the main street": "1️⃣ 大通り側から歩道入口を探します",
+            "2️⃣ Enter the walk path as shown in the image": "2️⃣ 写真の歩道に入ります",
+            "3️⃣ Make a turn at the halfway point (see arrow)": "3️⃣ 中間地点で曲がります（矢印参照）",
+            "4️⃣ Continue to the white building entrance": "4️⃣ 白い建物の入口まで進みます",
+            "✅ Wider path, easier with suitcases": "✅ 道幅が広く、キャリーケースも楽々",
+
+            // Private walkway
+            "🚶 The Private Walkway": "🚶 専用歩道",
+            "This private walkway connects both streets and leads to our building entrance.": "この専用歩道は大通りと小路を結び、当館の入口へと続いています。",
+            "🔄 Makes a turn at the halfway point": "🔄 中間地点でカーブしています",
+            "🏘️ Shared with neighboring properties": "🏘️ 近隣の建物と共用の通路です",
+            "🌙 Well-lit at night for safety": "🌙 夜間は照明付きで安全です",
+            "🚪 White building entrance at the end": "🚪 突き当たりに白い建物の入口",
+            "⚠️ Please be considerate of neighbors": "⚠️ 近隣へのご配慮をお願いします",
+            "🤫 Quiet Hours": "🤫 静粛時間帯",
+            "The walkway is a shared space. Please keep noise to a minimum, especially during evening and early morning hours.": "歩道は共用スペースです。夕方から早朝は特に、静かにお過ごしください。",
+
+            // Small street access
+            "🏘️ Access from Small Street": "🏘️ 小路からの入口",
+            "A shorter route from the station, preferred by returning guests.": "駅から徒歩ではこちらが近道です。リピーターの方はこちらをよく利用されます。",
+            "1️⃣ Find the walkway entrance on the small street": "1️⃣ 小路側の歩道入口を探します",
+            "2️⃣ Look for the yellow/black barricade as a landmark": "2️⃣ 黄黒の車止めを目印にします",
+            "3️⃣ Enter the walk path as shown in the image": "3️⃣ 写真の歩道に入ります",
+            "4️⃣ Make a turn at the halfway point": "4️⃣ 中間地点で曲がります",
+            "5️⃣ Continue to the white building entrance": "5️⃣ 白い建物の入口まで進みます",
+            "✅ More direct route from station": "✅ 駅から徒歩では最短ルート",
+
+            // Near the building
+            "🚶 Near the Building Guide": "🚶 建物周辺の案内",
+            "The building can be accessed from both the main street and the small street via our private walkway.": "当館は専用歩道経由で、大通り・小路のどちらからも入れます。",
+            "Main Street Access": "大通りからの入口",
+            "- Wider, easier for luggage": " - 道幅が広く荷物の移動が簡単",
+            "Small Street Access": "小路からの入口",
+            "- Shorter from station": " - 駅から徒歩で短い",
+            "🚶 Both routes connect via private walkway": "🚶 両ルートは専用歩道でつながっています",
+            "↪️ Turn at halfway point on the walkway": "↪️ 歩道の中間地点で曲がります",
+            "🏠 White building with glass door entrance": "🏠 ガラス扉の白い建物が目印です",
+            "💡 Access Tip": "💡 アクセスのヒント",
+            "First-time visitors: Use the main street entrance for easier navigation. Return guests often prefer the small street as it's closer to the station.": "初めての方は大通り側の入口が分かりやすくておすすめです。再訪の方は駅に近い小路側をよく利用されます。",
+
+            // Entry system
+            "Easy Entry System": "カンタン入館システム",
+            "Simple steps to access the building and your room": "建物とお部屋へのシンプルな手順",
+            "🏢 Building Entrance & Floors": "🏢 建物入口とフロア",
+            "Once you arrive at the building, here's what you need to know:": "建物に到着したら、次の点をご確認ください:",
+            "🚗 Private driveway available for drop-offs": "🚗 荷物の降車に使える専用駐車スペースあり",
+            "🏠 1F: Building entrance and lobby": "🏠 1F: 建物入口・ロビー",
+            "🛏️ 2F/3F: White River Inn guest rooms": "🛏️ 2F/3F: 当館の客室",
+            "🔓 Building Entry Code": "🔓 建物の解錠コード",
+            "To enter the building:": "建物に入るには:",
+            "1. Enter your access code": "1. 暗証番号を入力",
+            "2. Press #": "2.「#」を押す",
+            "3. Door will unlock automatically": "3. 自動的に解錠されます",
+            "🚪 Access Your Individual Room": "🚪 お部屋の解錠",
+            "Use our smart lock system to access your room.": "スマートロックでお部屋の解錠ができます。",
+            "⭐ First press * (asterisk)": "⭐ まず「*」(アスタリスク)を押します",
+            "🔢 Enter your room code": "🔢 お部屋の暗証番号を入力します",
+            "#️⃣ Press # (pound/hash) to unlock": "#️⃣「#」を押すと解錠されます",
+            "🔒 To lock when leaving: Just press #": "🔒 外出時の施錠は「#」を押すだけ",
+            "📱 24/7 support if you have issues": "📱 お困りの場合は24時間サポートへ",
+            "Quick Reference:": "クイック手順:",
+            "* → Code → # to unlock | # to lock": "* → 暗証番号 → #で解錠 | #で施錠",
+
+            // Amenities
+            "Hotel Amenities": "館内設備",
+            "Everything you need for a comfortable stay": "快適なご滞在に必要な設備",
+            "High-Speed WiFi": "高速Wi-Fi",
+            "Free internet on all floors": "全フロアで無料インターネット",
+            "Climate Control": "冷暖房",
+            "Individual AC units": "各室に個別エアコン完備",
+            "Coin Laundry": "コインランドリー",
+            "24/7 laundry facilities": "24時間ご利用いただけます",
+
+            // WiFi
+            "Complimentary high-speed WiFi throughout the property": "館内全域で高速Wi-Fiを無料でご用意しています",
+            "Network Information": "ネットワーク情報",
+            "Networks:": "ネットワーク名:",
+            "Password:": "パスワード:",
+
+            // House guidelines
+            "House Guidelines": "ハウスルール",
+            "Important information for a pleasant stay": "快適なご滞在のための大切なご案内",
+            "No Smoking": "禁煙",
+            "Toilet Usage": "トイレの利用",
+            "Waste Disposal": "ごみの出し方",
+            "Security": "防犯",
+            "🏢 Strictly prohibited in the entire building": "🏢 建物全体で禁煙です",
+            "🔝 Rooftop is also a no-smoking area": "🔝 屋上も禁煙エリアです",
+            "🏙️ Street smoking is prohibited in this city": "🏙️ この自治体は路上喫煙が禁止されています",
+            "📍 Use only designated smoking areas": "📍 指定された喫煙所のみご利用ください",
+            "⚠️ Violations may result in fines": "⚠️ 違反した場合は過料の対象となります",
+            "🔥 Fire safety is our priority": "🔥 防火を最優先としています",
+            "Only flush provided toilet paper": "トイレットペーパーのみ流してください",
+            "No foreign objects": "その他のものは流さないでください",
+            "Plumbing repairs are costly": "配管修理は高額になります",
+            "Separate combustibles/incombustibles": "可燃ごみ・不燃ごみに分別してください",
+            "Collection: Tuesday & Friday nights": "収集日: 火曜・金曜の夜",
+            "Use designated disposal area": "指定のごみ置き場をご利用ください",
+            "Lock doors when leaving": "外出時は施錠を確実に",
+            "Don't share access codes": "暗証番号を他人に伝えないでください",
+            "Report issues immediately": "問題はすぐに報告してください",
+
+            // No smoking details
+            "🚭 No Smoking Policy": "🚭 禁煙ポリシー",
+            "Please be aware of our strict no-smoking policy and local regulations.": "厳格な禁煙ポリシーと地域のルールをご確認ください。",
+            "🏢 Entire building is smoke-free (all floors)": "🏢 全フロア完全禁煙です",
+            "🔝 Rooftop area is also strictly no-smoking": "🔝 屋上エリアも完全に禁煙です",
+            "🏙️ Tokyo law prohibits smoking on streets in this area": "🏙️ 条例により、この地域では路上喫煙が禁止されています",
+            "💰 Street smoking violations can result in fines": "💰 路上喫煙は過料の対象となることがあります",
+            "⚠️ Building violations may affect your stay": "⚠️ 建物内での違反はご滞在に影響する場合があります",
+            "⛔ Important Warning": "⛔ 重要なご注意",
+            "Smoking is NOT allowed anywhere in the building including rooms, hallways, stairwells, and rooftop. Please respect this policy to ensure everyone's comfort and safety.": "客室・廊下・階段・屋上を含め、建物全体で喫煙は固く禁止されています。皆さまの快適と安全のため、ポリシーの遵守をお願いします。",
+            "📍 Designated Smoking Area Nearby": "📍 近隣の指定喫煙所",
+            "For guests who smoke, there is a legal designated smoking area at a local cigarette shop just 2 minutes away.": "喫煙される方は、徒歩2分のたばこ店にある公認の屋外喫煙所をご利用ください。",
+            "🚶 2-minute walk (140 meters) from the building": "🚶 当館から徒歩2分（約140m）",
+            "🏪 Located at Shirasagiya tobacco shop (red awning)": "🏪 白鷺屋たばこ店（赤い日よけ）の店前",
+            "🗺️ Follow the blue route shown on the map": "🗺️ 地図の青いルートを辿ってください",
+            "🚬 Cigarette shop with outdoor smoking area": "🚬 屋外喫煙コーナーのあるたばこ店",
+            "🗑️ Cigarette butt disposal bin provided": "🗑️ 吸殻用の容器が設置されています",
+            "✅ Legal and designated smoking zone": "✅ 正式に認められた喫煙エリアです",
+            "🌙 Accessible during shop hours & visible area 24/7": "🌙 営業時間内は利用可／24時間視認できるエリアです",
+            "💡 How to Find It": "💡 見つけ方",
+            "Look for the tobacco shop with the red awning. The cigarette butt bin outside marks the legal smoking spot. Please dispose of butts properly in the provided bin.": "赤い日よけのたばこ店を探してください。店の外の吸殻容器がある場所が喫煙可能なスポットです。吸殻は必ず備え付けの容器に捨ててください。",
+            "🎯 What You'll See": "🎯 このような場所です",
+            "This is the designated smoking spot - easy to identify and legally approved.": "ここが指定喫煙スポットです。分かりやすく、正式に認められた場所です。",
+            "🏪 Shirasagiya tobacco shop with red awning": "🏪 赤い日よけの白鷺屋たばこ店",
+            "🗑️ Red cigarette butt disposal bin outside": "🗑️ 店外に赤い吸殻容器があります",
+            "✅ This is a legal smoking area": "✅ ここは公認の喫煙エリアです",
+            "🤝 Please be respectful to shop owners and neighbors": "🤝 お店の方や近隣へのご配慮をお願いします",
+            "🚮 Always use the disposal bin provided": "🚮 吸殻は必ず備え付けの容器へ",
+            "✅ Legal Smoking Spot": "✅ 公認の喫煙スポット",
+            "This location is legally approved for smoking. You can smoke here without worry of fines or violations.": "この場所は正式に喫煙が認められています。過料や違反を心配せずにご利用いただけます。",
+
+            // Waste disposal
+            "♻️ Waste Disposal Location": "♻️ ごみ捨て場の場所",
+            "Please use our designated waste disposal area for proper garbage separation.": "指定のごみ置き場で適切に分別して捨ててください。",
+            "🗑️ Separate combustibles and incombustibles": "🗑️ 可燃ごみと不燃ごみを分別します",
+            "📅 Collection: Tuesday & Friday nights": "📅 収集日: 火曜・金曜の夜",
+            "📍 Disposal area shown in the image": "📍 写真に表示の場所がごみ置き場です",
+            "🚮 Purple circle: Designated disposal location": "🚮 紫の丸: 指定のごみ捨て場所",
+            "🔶 Orange path: Access route from building": "🔶 オレンジの線: 建物からの通路",
+            "📌 Important": "📌 重要",
+            "Please place garbage at the designated area on collection nights only. This helps maintain good relations with our neighbors.": "ごみは収集日の夜だけ指定場所に出してください。近隣との良好な関係維持にご協力ください。",
+
+            // Contact & footer
+            "Need Assistance?": "お困りごとはありませんか？",
+            "We're here to help make your stay comfortable": "快適なご滞在をお手伝いします",
+            "3-6-13 Shirakawa, Koto, Tokyo": "東京都江東区白河3-6-13",
+            "Kiyosumi-Shirakawa Station (B2 Exit)": "清澄白河駅（B2出口）",
+            "© 2024 White River Inn. All rights reserved.": "© 2024 White River Inn. 無断転載を禁じます。",
+            "Your comfort is our priority": "お客様の快適さを最優先に",
+
+            // Guest access portal
+            "Guest Access Portal": "ゲスト向けガイドへようこそ",
+            "Invalid username or password": "ユーザー名またはパスワードが正しくありません",
+            "Access Guide": "ガイドを開く",
+
+            // Dynamic messages
+            "Loading full size...": "拡大画像を読み込み中...",
+            "Failed to load full size image": "拡大画像の読み込みに失敗しました"
+        };
+
+        function normalizeText(s) {
+            return s.replace(/\s+/g, ' ').trim()
+                .replace(/[“”]/g, '"')
+                .replace(/[‘’]/g, "'");
+        }
+
+        // Translate a known English string (used for dynamically created text)
+        function t(enText) {
+            if (SITE_LANG !== 'ja') return enText;
+            return JA[normalizeText(enText)] || enText;
+        }
+
+        // Remember the original English text of every translatable node once,
+        // so switching back to English restores it exactly.
+        const EN_TITLE = document.title;
+        const EN_DESC = (() => {
+            const d = document.querySelector('meta[name="description"]');
+            return d ? d.getAttribute('content') : '';
+        })();
+        const TRANSLATABLE = (() => {
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+                acceptNode(node) {
+                    const parent = node.parentElement;
+                    if (!parent || /^(SCRIPT|STYLE|TEXTAREA)$/.test(parent.tagName)) return NodeFilter.FILTER_REJECT;
+                    return node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+                }
+            });
+            const items = [];
+            while (walker.nextNode()) {
+                items.push({ node: walker.currentNode, original: walker.currentNode.nodeValue });
+            }
+            return items;
+        })();
+
+        function renderLanguage() {
+            const ja = SITE_LANG === 'ja';
+
+            TRANSLATABLE.forEach(item => {
+                const translated = JA[normalizeText(item.original)];
+                item.node.nodeValue = (ja && translated) ? translated : item.original;
+            });
+
+            document.documentElement.lang = SITE_LANG;
+            document.title = ja ? 'White River Inn - 東京でのわが家' : EN_TITLE;
+            const desc = document.querySelector('meta[name="description"]');
+            if (desc) desc.setAttribute('content', ja ? '東京・江東区で本格的なおもてなしを。White River Inn（ホワイトリバーイン）' : EN_DESC);
+
+            // Form placeholders (attributes, not text nodes)
+            const authUser = document.getElementById('authUser');
+            const authPass = document.getElementById('authPass');
+            if (authUser) authUser.placeholder = ja ? 'ユーザー名' : 'Username';
+            if (authPass) authPass.placeholder = ja ? 'パスワード' : 'Password';
+
+            // Reflect the current language in the menu toggle
+            document.querySelectorAll('#langSwitch button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === SITE_LANG);
+            });
+        }
+
+        // Menu language switch: overrides the system detection and persists
+        document.querySelectorAll('#langSwitch button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                SITE_LANG = btn.dataset.lang;
+                try { localStorage.setItem('wri-lang', SITE_LANG); } catch (e) {}
+                renderLanguage();
+            });
+        });
+
+        renderLanguage();
     </script>
 </body>
 </html>
